@@ -1,0 +1,166 @@
+% Numerical reference for the audit. These are excerpts, not a LaTeX document.
+\begin{table*}[t]
+\caption{Concurrent one-to-many joins on SQLite WAL. Each seed has 164 reads and 34 writer commits. Speedup divides the wall time of Uncached-PB by that of the row shown. Peak concurrency is 17 for $b=4$, 16 for $b=1$, and six for No guard.}
+\label{tab:exp1}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Method ($b$) & Wall time (s) & Speedup & p50 / p95 (ms) & Calls & APC (\%) & Accuracy (\%) & Disagree (\%)\\
+\midrule
+\sr{LC-IVM} (4) & \pmv{24.87}{0.71} & \gain{2.956}{0.102} & 44.1 / 3,081 & 175 & 45.86 & \pmv{91.88}{0.98} & \pmv{3.18}{0.80}\\
+\sr{LC-IVM} (1) & \pmv{25.21}{0.69} & \gain{2.916}{0.132} & 40.7 / 2,323 & 558 & 74.54 & \pmv{94.01}{1.66} & $0.000^{*}$\\
+\sr{Template-Full} & \pmv{29.77}{1.33} & \gain{2.470}{0.078} & 248.0 / 3,062 & 233 & 51.94 & \pmv{92.24}{0.71} & \pmv{3.29}{0.63}\\
+\sr{Query-MVCC} & \pmv{55.85}{2.51} & \gain{1.316}{0.030} & 901.9 / 3,117 & 678 & 74.82 & \pmv{92.36}{1.09} & \pmv{0.13}{0.09}\\
+\sr{Uncached-PB} & \pmv{73.47}{1.73} & \tw{1.000} & 1,373.9 / 3,084 & 1,036 & 82.77 & \pmv{92.35}{1.09} & 0.00\\
+\midrule
+\sr{No guard} & \pmv{71.08}{5.26} & \gain{1.039}{0.101} & 33.9 / 5,508 & 69 & 21.38 & \pmv{87.77}{2.83} & \pmv{9.86}{1.61}\\
+\bottomrule
+\end{tabular*}
+\tnote{Values are three-seed means. Where shown, $\pm$ denotes one SD. APC is the fraction of prompt tokens served from the KV cache. Disagreement compares row labels with fresh $b=4$ inference. $^{*}$The single-row probe uses fresh $b=1$ inference and scores 1,164 rows across the three seeds.}
+\end{table*}
+
+\begin{table*}[p]
+\caption{Throughput and inference cost when the working set is 2.252 times GPU cache capacity (2A, 360 reads per seed). The speedup column gives the wall time of each method divided by that of LC-IVM at $b=4$. Values above one favor LC-IVM.}
+\label{tab:whigh}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Method ($b$) & Wall time (s) & Reads/s & LC-IVM speedup & p50 / p95 (ms) & Calls & Tokens (k) & APC (\%) & Accuracy (\%)\\
+\midrule
+\sr{LC-IVM} (4) & \pmv{89.05}{4.97} & \pmv{4.05}{0.22} & \tw{1.000} & 34.9 / 4,286 & 671 & 517 / 47.1 & 31.98 & \pmv{92.83}{0.17}\\
+\sr{LC-IVM} (1) & \pmv{116.77}{6.37} & \pmv{3.09}{0.16} & \gain{1.311}{0.009} & 36.2 / 5,687 & 2,741 & 1,123 / 75.9 & 60.51 & \pmv{94.70}{0.16}\\
+\sr{Template-Col} & \pmv{137.68}{5.08} & \pmv{2.62}{0.10} & \gain{1.547}{0.040} & 996 / 4,320 & 1,086 & 835 / 76.5 & 33.22 & \pmv{92.78}{0.10}\\
+\sr{Template-Full} & \pmv{138.36}{4.76} & \pmv{2.60}{0.09} & \gain{1.555}{0.043} & 1,097 / 4,343 & 1,093 & 839 / 76.8 & 33.20 & \pmv{92.76}{0.15}\\
+\sr{Query-MVCC} & \pmv{165.32}{5.93} & \pmv{2.18}{0.08} & \gain{1.858}{0.043} & 1,814 / 4,351 & 1,328 & 1,036 / 94.5 & 34.64 & \pmv{92.76}{0.10}\\
+\sr{Uncached-PB} & \pmv{264.24}{1.00} & \pmv{1.362}{0.005} & \gain{2.974}{0.173} & 3,824 / 4,606 & 2,196 & 1,706 / 156.7 & 34.35 & \pmv{92.74}{0.06}\\
+\midrule
+\sr{SQL-plan}$^{*}$ & \pmv{237.08}{8.94} & \pmv{1.52}{0.06} & \gain{2.665}{0.099} & 3.6 / 6,103 & 192 & 538 / 70.4 & 9.66 & \pmv{89.09}{0.51}\\
+\sr{Template-Mono} & \pmv{241.05}{9.63} & \pmv{1.50}{0.06} & \gain{2.709}{0.097} & 1,260 / 6,115 & 223 & 550 / 71.3 & 9.86 & \pmv{89.55}{0.52}\\
+\sr{Table flush} & \pmv{347.96}{7.01} & \pmv{1.03}{0.02} & \gain{3.916}{0.237} & 5,521 / 6,345 & 350 & 985 / 127.9 & 11.53 & \pmv{89.48}{0.43}\\
+\sr{Mono-APC} & \pmv{374.17}{7.76} & \pmv{0.96}{0.02} & \gain{4.211}{0.252} & 5,751 / 6,482 & 398 & 1,114 / 145.7 & 11.49 & \pmv{89.45}{0.38}\\
+\bottomrule
+\end{tabular*}
+\tnote{The upper group peaks at 16--18 concurrent requests, the lower at six. Token counts give prompt / decode volumes in thousands. Latencies, calls, tokens, and APC are means over three seeds. $^{*}$SQL-plan can return stale data. At $b=4$, all protected methods return complete, snapshot-consistent results. See Section~\ref{sec:granularity} for omissions at $b=1$.}
+\end{table*}
+
+\begin{table}[t]
+\caption{Read-level latency speedups for LC-IVM at $b=4$. We pool 492 pairs in Experiment~1 and 1,080 in 2A ($\wh$). Reads within each of the three runs share cache state.}
+\label{tab:lat}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Run & Baseline & 95\% BCa interval & Nominal $p$\\
+\midrule
+1 & Uncached-PB & $[2.866,3.951]$ & $2.76\times10^{-77}$\\
+  & Query-MVCC & $[2.003,2.600]$ & $1.25\times10^{-51}$\\
+  & Template-Full & $[1.211,1.405]$ & $4.46\times10^{-28}$\\
+\midrule
+2A & Uncached-PB & $[3.119,3.726]$ & $1.04\times10^{-153}$\\
+   & Query-MVCC & $[1.601,1.812]$ & $2.95\times10^{-78}$\\
+   & Template-Full & $[1.398,1.552]$ & $2.42\times10^{-72}$\\
+   & Template-Col & $[1.380,1.528]$ & $4.50\times10^{-58}$\\
+   & Template-Mono & $[2.292,2.586]$ & $5.43\times10^{-140}$\\
+   & Mono-APC & $[4.979,5.953]$ & $3.00\times10^{-178}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\caption{Fixed-concurrency factorial (2B). Each cell uses $b=4$ and at most 12 requests in flight. Speedup is relative to the first row of its group.}
+\label{tab:factorial}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+IVM & APC & Wall time (s) & Speedup & Cached (\%)\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Oversubscribed, 180 reads per seed}}\\
+Off & Off & \pmv{179.15}{0.27} & \tw{1.000} & 0.00\\
+Off & On & \pmv{138.03}{0.84} & \gain{1.298}{0.006} & 33.06\\
+On & Off & \pmv{101.78}{1.30} & \gain{1.760}{0.021} & 0.00\\
+On & On & \pmv{79.78}{1.72} & \gain{2.246}{0.047} & 31.89\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Resident, 80 reads per seed}}\\
+Off & Off & \pmv{79.28}{1.22} & \tw{1.000} & 0.00\\
+Off & On & \pmv{37.38}{0.76} & \gain{2.121}{0.018} & 76.49\\
+On & Off & \pmv{25.88}{0.51} & \gain{3.064}{0.086} & 0.00\\
+On & On & \pmv{19.61}{0.66} & \gain{4.046}{0.145} & 37.41\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\caption{R5 startup sensitivity. Entries are LC-IVM speedups over each baseline. The second column gives untimed warmup reads / timed reads per seed.}
+\label{tab:warm}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Set & Reads & Query-MVCC & Uncached-PB & Mono-APC\\
+\midrule
+$\wh$ & 0 / 360 & \gain{1.56}{0.01} & \gain{4.25}{0.03} & \gain{5.39}{0.08}\\
+$\wh$ & 72 / 72 & \gain{5.33}{0.58} & \gain{25.13}{1.46} & \gain{31.47}{2.36}\\
+\midrule
+$\wl$ & 0 / 80 & \gain{1.43}{0.03} & \gain{2.19}{0.02} & \gain{3.53}{0.05}\\
+$\wl$ & 16 / 32 & \gain{5.24}{0.51} & \gain{12.20}{1.24} & \gain{23.08}{2.52}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\caption{R5 batch size on 360 reads per seed. Reverse and Neighbor report label or flag changes (\%) in separate tests. The last row uses one prompt per cohort.}
+\label{tab:batch}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$b$ & Time (s) & Acc. (\%) & APC (\%) & Reverse & Neighbor\\
+\midrule
+1 & \pmv{92.44}{0.21} & 94.57 & 61.35 & \pmv{0.00}{0.00} & \pmv{0.00}{0.00}\\
+4 & \pmv{70.22}{0.94} & 92.34 & 35.75 & \pmv{5.82}{0.28} & \pmv{0.00}{0.00}\\
+8 & \pmv{67.35}{0.68} & 91.86 & 25.75 & \pmv{4.29}{0.28} & \pmv{0.25}{0.11}\\
+34 & \pmv{85.74}{0.49} & 89.24 & 5.96 & \pmv{13.12}{0.28} & \pmv{0.86}{0.11}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Additional values from Sections 6 and 7
+\gain{1.56}{0.01}
+\gain{4.25}{0.03}
+\gain{5.39}{0.08}
+\gain{5.33}{0.58}
+\gain{25.13}{1.46}
+\gain{31.47}{2.36}
+\gain{1.43}{0.03}
+\gain{2.19}{0.02}
+\gain{3.53}{0.05}
+\gain{5.24}{0.51}
+\gain{12.20}{1.24}
+\gain{23.08}{2.52}
+\gain{1.882}{0.152}
+\gain{5.297}{0.259}
+\tw{1.563}
+\tw{1.546}
+\tw{4.505}
+\tw{4.062}
+\tw{3.906}
+\tw{2.721}
+\tw{1.970}
+\gain{2.619}{0.074}
+\gain{7.212}{0.133}
+-0.062\pm0.107
+\tw{1.007}
+\tw{3.43}
+\tw{4.75}
+\tw{5.49}
+-4.17\pm1.59
+\gain{1.161}{0.039}
+\gain{6.346}{0.085}
+\gain{1.441}{0.016}
+\tw{1.20}
+\gain{5.45}{0.37}
+\gain{2.81}{0.05}
+\gain{2.157}{0.187}
+\tw{1.561}
+\tw{1.578}
+\tw{1.503}
+4,321 FEVER and 4,320 MultiNLI

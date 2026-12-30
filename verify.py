@@ -67,10 +67,10 @@ def main():
         dest = Path(td)
         measured = [unpack(dest,x) for x in index]
         report({1:measured[2],2:measured[3]})
-        for name in ('verify','check_figures','diagnostics'):
+        for name in ('verify','check_figures','diagnostics','check_counts','check_recheck'):
             print('\nChecking',name,flush=True)
             subprocess.run([sys.executable,'-I','-B',str(ROOT / 'checks' / (name+'.py')),str(dest)],check=True)
-    print("\nPASS: archived results, reference table values and plotted series agree.")
+    print("\nPASS: original results, GPU replay, ID checks, tables and figures agree.")
 
 if __name__=='__main__':
     main()

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+src/lineagecache_ivm/data/
+runs/
+*.sqlite*
+matched.jsonl
+valid.jsonl*
+visits.json
+my_recheck.zip

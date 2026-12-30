@@ -15,7 +15,7 @@ def start(file,h):
     global c,H
     H=h
     c=canvas.Canvas(str(ROOT/(file+'.pdf')),pagesize=(504,h),invariant=1,initialFontName="r")
-    c.setAuthor("LineageCache-IVM Research Group")
+    c.setAuthor("Yang Xu and Hui Ma")
     c.setTitle(file.replace('-',' ').title())
 def end():
     c.showPage()
@@ -78,7 +78,7 @@ def motivation():
     X,Y=axes(20,32,122,89,50,50,100,xs,[50,60,70,80,90,100],'Rows updated (%)')
     curve(X,Y,xs,zip(*D['apc']),blue,0)
     txt(3,22,'In-place rebuild',7.5,blue,bold=True)
-    txt(26,73,'88.95%',7.4,blue,bold=True)
+    txt(25,45,'88.95%',7.4,blue,bold=True)
     txt(137,116,'59.43%',7.4,blue,'r',True)
     X,Y=axes(182,32,122,89,50,0,270,xs,[0,60,120,180,240],'Rows updated (%)')
     for k,(key,col) in enumerate([('median',amber),('mean',blue)]):
@@ -220,7 +220,7 @@ def architecture():
 
 def frontier():
     start('frontier',180)
-    title(0,'(a)  Oversubscribed working set')
+    title(0,'(a)  High cache pressure')
     title(308,'(b)  Fixed concurrency, b = 4')
     line(298,0,298,176,grid,.8)
     txt(128,24,'Reads/s',7.6,grey,'c',True);txt(240,24,'Accuracy (%)',7.6,grey,'c',True)
@@ -246,7 +246,7 @@ def frontier():
     for x,l,k,col in [(66,'16–18',0,grey),(116,'6',1,amber),(154,'6, unsafe',3,red)]:
         dot(x,175,col,k)
         txt(x+7,178,l,7.3,col)
-    for i,(lab,col) in enumerate([('Oversubscribed',blue),('Resident',teal)]):
+    for i,(lab,col) in enumerate([('High pressure',blue),('Low pressure',teal)]):
         rect(309+116*i,18,9,6,col)
         txt(322+116*i,24,lab,7.2,col)
     X=lambda v:352+v*32
@@ -271,7 +271,7 @@ def bounds():
     start('boundaries',161)
     title(0,'(a)  Speedup as the write rate increases')
     title(256,'(b)  Speedup by access pattern')
-    X,Y=axes(21,35,208,95,35,.8,4.8,[0,10,20,35],[1,2,3,4],'Writes per 100 reads','×')
+    X,Y=axes(21,35,208,95,35,.8,4.8,[0,10,20,35],[1,2,3,4],'Target writes per 100 reads','×')
     line(21,Y(1),229,Y(1),grey,.7,[2,2])
     for k,(x,s,col) in enumerate([(1,'Uncached-PB',teal),(81,'Query-MVCC',blue),(157,'Template-Full',amber)]):
         legend(x,23,s,col,k)
@@ -279,11 +279,12 @@ def bounds():
     txt(227,Y(2.574)+12,'2.574×',7.7,blue,'r',True)
     txt(20,Y(1.341)-8,'1.341×',7.6,blue,'l',True)
     line(244,0,244,158)
-    for j,(s,t) in enumerate([('Hot sets','79.96%'),('Zipf','45.05%'),('Low overlap','16.79%')]):
+    for j,s in enumerate(['Hot sets','Zipf','Low overlap']):
+        t = f"{D['repeat_fraction'][j]:.2%}"
         x=357+j*57
         txt(x,24,s,7.15,grey,'c',True);txt(x,35,t,7.2,grey,'c')
     txt(256,24,'Baseline',7.4,grey,'l',True)
-    txt(256,35,'Repeat IDs',7.2,grey)
+    txt(256,35,'Repeat visits',7.2,grey)
     for i,(k,col) in enumerate([('Mono-APC',grey),('Uncached-PB',teal),('Query-MVCC',blue),('Template-Col',amber)]):
         y=52+23*i
         line(256,y-11,503,y-11)

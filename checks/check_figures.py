@@ -60,8 +60,11 @@ print('High pressure: [total, extra calls] in Template-Col and LC-IVM',counts)
 print('Per corpus [Mono-APC, LC-IVM, paired change] in percentage units',corpora)
 
 
+schedule = json.loads((base/'evidence/schedule_counts.json').read_text())
+data['repeat_fraction'] = [schedule['workloads']['e2c_bd_'+r]['means']['db_repeat_rate']
+                           for r in ('high_overlap','zipf_tail','low_overlap')]
 assert data==json.loads((base/'figures/data.json').read_text())
-print('All numerical series in figures/data.json match R5/R6.')
+print('All figure series agree with R5/R6 and the database-scoped schedule counts.')
 
 # Reconstruct pooled accuracy from corpus-level reference visits in each run.
 # Only reads published R6 metrics. No model or workload is executed.

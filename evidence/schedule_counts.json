@@ -1,0 +1,1356 @@
+{
+  "source_sha256": "4dad483a8cefb75c2d23db7febee12eb0cd56bcf01172652a78f8cbd44e2cfa4",
+  "scope": "R6 CPU reconstruction of logical workloads, not a timed GPU run",
+  "units": "Rates are fractions of row visits. Means weight each seed equally.",
+  "counts": "Each recorded wave marker follows all writes in the wave. Only W1 has a marker in each race episode. W0 commits as well. Each same-key replacement makes two separate SQLite commits.",
+  "workloads": {
+    "e1_concurrent": {
+      "archive_metric": "e1_r6_prefixbatch_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 304.3333333333333,
+        "old_distinct_numeric_ids_exact": "913/3",
+        "distinct_db_and_id": 304.3333333333333,
+        "distinct_db_and_id_exact": "913/3",
+        "old_repeat_rate": 0.9227246812610753,
+        "old_repeat_rate_exact": "782810515/848368458",
+        "db_repeat_rate": 0.9227246812610753,
+        "db_repeat_rate_exact": "782810515/848368458"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 164,
+          "scheduled_edits": 74,
+          "edit_counts": {
+            "priority_reorder": 20,
+            "fk_migration": 9,
+            "child_delete": 8,
+            "text_update": 16,
+            "delete_reinsert": 8,
+            "child_insert": 9,
+            "metadata_update": 4
+          },
+          "same_key_replacements": 8,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 22,
+          "episode_W1_markers": 12,
+          "writer_end_markers": 34,
+          "visits": 3918,
+          "old_distinct_numeric_ids": 303,
+          "distinct_db_and_id": 303,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9226646248085758,
+          "old_repeat_rate_exact": "1205/1306",
+          "db_repeat_rate": 0.9226646248085758,
+          "db_repeat_rate_exact": "1205/1306"
+        },
+        {
+          "seed": 43,
+          "reads": 164,
+          "scheduled_edits": 74,
+          "edit_counts": {
+            "child_insert": 9,
+            "priority_reorder": 20,
+            "text_update": 16,
+            "fk_migration": 9,
+            "metadata_update": 4,
+            "child_delete": 8,
+            "delete_reinsert": 8
+          },
+          "same_key_replacements": 8,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 22,
+          "episode_W1_markers": 12,
+          "writer_end_markers": 34,
+          "visits": 3969,
+          "old_distinct_numeric_ids": 306,
+          "distinct_db_and_id": 306,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9229024943310657,
+          "old_repeat_rate_exact": "407/441",
+          "db_repeat_rate": 0.9229024943310657,
+          "db_repeat_rate_exact": "407/441"
+        },
+        {
+          "seed": 44,
+          "reads": 164,
+          "scheduled_edits": 74,
+          "edit_counts": {
+            "metadata_update": 4,
+            "child_delete": 8,
+            "priority_reorder": 20,
+            "text_update": 16,
+            "child_insert": 9,
+            "delete_reinsert": 8,
+            "fk_migration": 9
+          },
+          "same_key_replacements": 8,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 22,
+          "episode_W1_markers": 12,
+          "writer_end_markers": 34,
+          "visits": 3928,
+          "old_distinct_numeric_ids": 304,
+          "distinct_db_and_id": 304,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9226069246435845,
+          "old_repeat_rate_exact": "453/491",
+          "db_repeat_rate": 0.9226069246435845,
+          "db_repeat_rate_exact": "453/491"
+        }
+      ]
+    },
+    "e2a_W_high": {
+      "archive_metric": "e2_r6_wh_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 2265.3333333333335,
+        "old_distinct_numeric_ids_exact": "6796/3",
+        "distinct_db_and_id": 2270.3333333333335,
+        "distinct_db_and_id_exact": "6811/3",
+        "old_repeat_rate": 0.7378390515263925,
+        "old_repeat_rate_exact": "13732234201/18611422332",
+        "db_repeat_rate": 0.737260414468905,
+        "db_repeat_rate_exact": "356758088501/483896980632"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 360,
+          "scheduled_edits": 72,
+          "edit_counts": {
+            "delete_reinsert": 10,
+            "child_delete": 10,
+            "fk_migration": 10,
+            "priority_reorder": 11,
+            "child_insert": 10,
+            "text_update": 11,
+            "metadata_update": 10
+          },
+          "same_key_replacements": 10,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 59,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 59,
+          "visits": 8632,
+          "old_distinct_numeric_ids": 2262,
+          "distinct_db_and_id": 2267,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.7379518072289156,
+          "old_repeat_rate_exact": "245/332",
+          "db_repeat_rate": 0.7373725671918443,
+          "db_repeat_rate_exact": "6365/8632"
+        },
+        {
+          "seed": 43,
+          "reads": 360,
+          "scheduled_edits": 72,
+          "edit_counts": {
+            "metadata_update": 10,
+            "child_insert": 10,
+            "delete_reinsert": 10,
+            "priority_reorder": 11,
+            "text_update": 11,
+            "fk_migration": 10,
+            "child_delete": 10
+          },
+          "same_key_replacements": 10,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 59,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 59,
+          "visits": 8647,
+          "old_distinct_numeric_ids": 2268,
+          "distinct_db_and_id": 2273,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.7377125014455881,
+          "old_repeat_rate_exact": "6379/8647",
+          "db_repeat_rate": 0.7371342662194981,
+          "db_repeat_rate_exact": "6374/8647"
+        },
+        {
+          "seed": 44,
+          "reads": 360,
+          "scheduled_edits": 72,
+          "edit_counts": {
+            "metadata_update": 10,
+            "child_insert": 10,
+            "delete_reinsert": 10,
+            "child_delete": 10,
+            "fk_migration": 10,
+            "text_update": 11,
+            "priority_reorder": 11
+          },
+          "same_key_replacements": 10,
+          "sqlite_write_commits": 82,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 59,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 59,
+          "visits": 8644,
+          "old_distinct_numeric_ids": 2266,
+          "distinct_db_and_id": 2271,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.7378528459046738,
+          "old_repeat_rate_exact": "3189/4322",
+          "db_repeat_rate": 0.7372744099953725,
+          "db_repeat_rate_exact": "6373/8644"
+        }
+      ]
+    },
+    "e2b_W_high": {
+      "archive_metric": "e2_r6_fact_wh_fact_ivm_apc_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 2256.3333333333335,
+        "old_distinct_numeric_ids_exact": "6769/3",
+        "distinct_db_and_id": 2261.3333333333335,
+        "distinct_db_and_id_exact": "6784/3",
+        "old_repeat_rate": 0.4778215383951485,
+        "old_repeat_rate_exact": "28912095863/60508146954",
+        "db_repeat_rate": 0.47666439847226794,
+        "db_repeat_rate_exact": "1989108929/4172975652"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 180,
+          "scheduled_edits": 36,
+          "edit_counts": {
+            "child_insert": 5,
+            "priority_reorder": 5,
+            "fk_migration": 5,
+            "metadata_update": 5,
+            "child_delete": 5,
+            "text_update": 6,
+            "delete_reinsert": 5
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 41,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 29,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 29,
+          "visits": 4321,
+          "old_distinct_numeric_ids": 2257,
+          "distinct_db_and_id": 2262,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.4776672066651238,
+          "old_repeat_rate_exact": "2064/4321",
+          "db_repeat_rate": 0.47651006711409394,
+          "db_repeat_rate_exact": "71/149"
+        },
+        {
+          "seed": 43,
+          "reads": 180,
+          "scheduled_edits": 36,
+          "edit_counts": {
+            "child_delete": 5,
+            "priority_reorder": 5,
+            "delete_reinsert": 5,
+            "child_insert": 5,
+            "metadata_update": 5,
+            "fk_migration": 5,
+            "text_update": 6
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 41,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 29,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 29,
+          "visits": 4318,
+          "old_distinct_numeric_ids": 2254,
+          "distinct_db_and_id": 2259,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.4779990736452061,
+          "old_repeat_rate_exact": "1032/2159",
+          "db_repeat_rate": 0.4768411301528485,
+          "db_repeat_rate_exact": "2059/4318"
+        },
+        {
+          "seed": 44,
+          "reads": 180,
+          "scheduled_edits": 36,
+          "edit_counts": {
+            "text_update": 6,
+            "delete_reinsert": 5,
+            "fk_migration": 5,
+            "metadata_update": 5,
+            "child_insert": 5,
+            "priority_reorder": 5,
+            "child_delete": 5
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 41,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 29,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 29,
+          "visits": 4324,
+          "old_distinct_numeric_ids": 2258,
+          "distinct_db_and_id": 2263,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.47779833487511564,
+          "old_repeat_rate_exact": "1033/2162",
+          "db_repeat_rate": 0.47664199814986125,
+          "db_repeat_rate_exact": "2061/4324"
+        }
+      ]
+    },
+    "e2a_W_low": {
+      "archive_metric": "e2_r6_wl_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 481.3333333333333,
+        "old_distinct_numeric_ids_exact": "1444/3",
+        "distinct_db_and_id": 483.0,
+        "distinct_db_and_id_exact": "483",
+        "old_repeat_rate": 0.7491727447037418,
+        "old_repeat_rate_exact": "15882770521/21200411565",
+        "db_repeat_rate": 0.7483060433690217,
+        "db_repeat_rate_exact": "5288132032/7066803855"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "child_delete": 2,
+            "priority_reorder": 3,
+            "delete_reinsert": 2,
+            "metadata_update": 2,
+            "text_update": 3,
+            "fk_migration": 2,
+            "child_insert": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1915,
+          "old_distinct_numeric_ids": 482,
+          "distinct_db_and_id": 482,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.7483028720626632,
+          "old_repeat_rate_exact": "1433/1915",
+          "db_repeat_rate": 0.7483028720626632,
+          "db_repeat_rate_exact": "1433/1915"
+        },
+        {
+          "seed": 43,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "text_update": 3,
+            "metadata_update": 2,
+            "priority_reorder": 3,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "delete_reinsert": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1919,
+          "old_distinct_numeric_ids": 484,
+          "distinct_db_and_id": 484,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.7477853048462741,
+          "old_repeat_rate_exact": "1435/1919",
+          "db_repeat_rate": 0.7477853048462741,
+          "db_repeat_rate_exact": "1435/1919"
+        },
+        {
+          "seed": 44,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "metadata_update": 2,
+            "fk_migration": 2,
+            "child_insert": 2,
+            "delete_reinsert": 2,
+            "text_update": 3,
+            "priority_reorder": 3,
+            "child_delete": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1923,
+          "old_distinct_numeric_ids": 478,
+          "distinct_db_and_id": 483,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.7514300572022881,
+          "old_repeat_rate_exact": "1445/1923",
+          "db_repeat_rate": 0.748829953198128,
+          "db_repeat_rate_exact": "480/641"
+        }
+      ]
+    },
+    "e2b_W_low": {
+      "archive_metric": "e2_r6_fact_wl_fact_ivm_apc_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 481.3333333333333,
+        "old_distinct_numeric_ids_exact": "1444/3",
+        "distinct_db_and_id": 483.0,
+        "distinct_db_and_id_exact": "483",
+        "old_repeat_rate": 0.7491727447037418,
+        "old_repeat_rate_exact": "15882770521/21200411565",
+        "db_repeat_rate": 0.7483060433690217,
+        "db_repeat_rate_exact": "5288132032/7066803855"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "child_delete": 2,
+            "priority_reorder": 3,
+            "delete_reinsert": 2,
+            "metadata_update": 2,
+            "text_update": 3,
+            "fk_migration": 2,
+            "child_insert": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1915,
+          "old_distinct_numeric_ids": 482,
+          "distinct_db_and_id": 482,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.7483028720626632,
+          "old_repeat_rate_exact": "1433/1915",
+          "db_repeat_rate": 0.7483028720626632,
+          "db_repeat_rate_exact": "1433/1915"
+        },
+        {
+          "seed": 43,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "text_update": 3,
+            "metadata_update": 2,
+            "priority_reorder": 3,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "delete_reinsert": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1919,
+          "old_distinct_numeric_ids": 484,
+          "distinct_db_and_id": 484,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.7477853048462741,
+          "old_repeat_rate_exact": "1435/1919",
+          "db_repeat_rate": 0.7477853048462741,
+          "db_repeat_rate_exact": "1435/1919"
+        },
+        {
+          "seed": 44,
+          "reads": 80,
+          "scheduled_edits": 16,
+          "edit_counts": {
+            "metadata_update": 2,
+            "fk_migration": 2,
+            "child_insert": 2,
+            "delete_reinsert": 2,
+            "text_update": 3,
+            "priority_reorder": 3,
+            "child_delete": 2
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 18,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 13,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 13,
+          "visits": 1923,
+          "old_distinct_numeric_ids": 478,
+          "distinct_db_and_id": 483,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.7514300572022881,
+          "old_repeat_rate_exact": "1445/1923",
+          "db_repeat_rate": 0.748829953198128,
+          "db_repeat_rate_exact": "480/641"
+        }
+      ]
+    },
+    "e2c_w0": {
+      "archive_metric": "e2_r6_w00_prefixbatch_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 192.0,
+        "old_distinct_numeric_ids_exact": "192",
+        "distinct_db_and_id": 192.0,
+        "distinct_db_and_id_exact": "192",
+        "old_repeat_rate": 0.9166666666666666,
+        "old_repeat_rate_exact": "11/12",
+        "db_repeat_rate": 0.9166666666666666,
+        "db_repeat_rate_exact": "11/12"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 96,
+          "scheduled_edits": 0,
+          "edit_counts": {},
+          "same_key_replacements": 0,
+          "sqlite_write_commits": 0,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 0,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 0,
+          "visits": 2304,
+          "old_distinct_numeric_ids": 192,
+          "distinct_db_and_id": 192,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9166666666666666,
+          "old_repeat_rate_exact": "11/12",
+          "db_repeat_rate": 0.9166666666666666,
+          "db_repeat_rate_exact": "11/12"
+        },
+        {
+          "seed": 43,
+          "reads": 96,
+          "scheduled_edits": 0,
+          "edit_counts": {},
+          "same_key_replacements": 0,
+          "sqlite_write_commits": 0,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 0,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 0,
+          "visits": 2304,
+          "old_distinct_numeric_ids": 192,
+          "distinct_db_and_id": 192,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9166666666666666,
+          "old_repeat_rate_exact": "11/12",
+          "db_repeat_rate": 0.9166666666666666,
+          "db_repeat_rate_exact": "11/12"
+        },
+        {
+          "seed": 44,
+          "reads": 96,
+          "scheduled_edits": 0,
+          "edit_counts": {},
+          "same_key_replacements": 0,
+          "sqlite_write_commits": 0,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 0,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 0,
+          "visits": 2304,
+          "old_distinct_numeric_ids": 192,
+          "distinct_db_and_id": 192,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9166666666666666,
+          "old_repeat_rate_exact": "11/12",
+          "db_repeat_rate": 0.9166666666666666,
+          "db_repeat_rate_exact": "11/12"
+        }
+      ]
+    },
+    "e2c_w10": {
+      "archive_metric": "e2_r6_w10_prefixbatch_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 194.66666666666666,
+        "old_distinct_numeric_ids_exact": "584/3",
+        "distinct_db_and_id": 194.66666666666666,
+        "distinct_db_and_id_exact": "584/3",
+        "old_repeat_rate": 0.9157044980776213,
+        "old_repeat_rate_exact": "563877109/615785016",
+        "db_repeat_rate": 0.9157044980776213,
+        "db_repeat_rate_exact": "563877109/615785016"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 96,
+          "scheduled_edits": 10,
+          "edit_counts": {
+            "child_delete": 1,
+            "delete_reinsert": 1,
+            "fk_migration": 1,
+            "priority_reorder": 2,
+            "child_insert": 2,
+            "text_update": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 11,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 10,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 10,
+          "visits": 2306,
+          "old_distinct_numeric_ids": 194,
+          "distinct_db_and_id": 194,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9158716392020815,
+          "old_repeat_rate_exact": "1056/1153",
+          "db_repeat_rate": 0.9158716392020815,
+          "db_repeat_rate_exact": "1056/1153"
+        },
+        {
+          "seed": 43,
+          "reads": 96,
+          "scheduled_edits": 10,
+          "edit_counts": {
+            "metadata_update": 1,
+            "child_insert": 2,
+            "child_delete": 1,
+            "priority_reorder": 2,
+            "fk_migration": 1,
+            "text_update": 2,
+            "delete_reinsert": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 11,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 10,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 10,
+          "visits": 2310,
+          "old_distinct_numeric_ids": 195,
+          "distinct_db_and_id": 195,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9155844155844156,
+          "old_repeat_rate_exact": "141/154",
+          "db_repeat_rate": 0.9155844155844156,
+          "db_repeat_rate_exact": "141/154"
+        },
+        {
+          "seed": 44,
+          "reads": 96,
+          "scheduled_edits": 10,
+          "edit_counts": {
+            "child_insert": 2,
+            "priority_reorder": 2,
+            "metadata_update": 1,
+            "child_delete": 1,
+            "delete_reinsert": 1,
+            "text_update": 2,
+            "fk_migration": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 11,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 10,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 10,
+          "visits": 2312,
+          "old_distinct_numeric_ids": 195,
+          "distinct_db_and_id": 195,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9156574394463668,
+          "old_repeat_rate_exact": "2117/2312",
+          "db_repeat_rate": 0.9156574394463668,
+          "db_repeat_rate_exact": "2117/2312"
+        }
+      ]
+    },
+    "e2c_w20": {
+      "archive_metric": "e2_r6_w20_prefixbatch_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 198.0,
+        "old_distinct_numeric_ids_exact": "198",
+        "distinct_db_and_id": 198.0,
+        "distinct_db_and_id_exact": "198",
+        "old_repeat_rate": 0.914185776866678,
+        "old_repeat_rate_exact": "38991178/42651263",
+        "db_repeat_rate": 0.914185776866678,
+        "db_repeat_rate_exact": "38991178/42651263"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 96,
+          "scheduled_edits": 19,
+          "edit_counts": {
+            "priority_reorder": 3,
+            "text_update": 3,
+            "metadata_update": 2,
+            "fk_migration": 3,
+            "child_delete": 3,
+            "delete_reinsert": 2,
+            "child_insert": 3
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 21,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2298,
+          "old_distinct_numeric_ids": 198,
+          "distinct_db_and_id": 198,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9138381201044387,
+          "old_repeat_rate_exact": "350/383",
+          "db_repeat_rate": 0.9138381201044387,
+          "db_repeat_rate_exact": "350/383"
+        },
+        {
+          "seed": 43,
+          "reads": 96,
+          "scheduled_edits": 19,
+          "edit_counts": {
+            "child_delete": 3,
+            "priority_reorder": 3,
+            "text_update": 3,
+            "metadata_update": 2,
+            "delete_reinsert": 2,
+            "child_insert": 3,
+            "fk_migration": 3
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 21,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2308,
+          "old_distinct_numeric_ids": 198,
+          "distinct_db_and_id": 198,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.91421143847487,
+          "old_repeat_rate_exact": "1055/1154",
+          "db_repeat_rate": 0.91421143847487,
+          "db_repeat_rate_exact": "1055/1154"
+        },
+        {
+          "seed": 44,
+          "reads": 96,
+          "scheduled_edits": 19,
+          "edit_counts": {
+            "child_insert": 3,
+            "delete_reinsert": 2,
+            "priority_reorder": 3,
+            "text_update": 3,
+            "fk_migration": 3,
+            "metadata_update": 2,
+            "child_delete": 3
+          },
+          "same_key_replacements": 2,
+          "sqlite_write_commits": 21,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2316,
+          "old_distinct_numeric_ids": 198,
+          "distinct_db_and_id": 198,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9145077720207254,
+          "old_repeat_rate_exact": "353/386",
+          "db_repeat_rate": 0.9145077720207254,
+          "db_repeat_rate_exact": "353/386"
+        }
+      ]
+    },
+    "e2c_w35": {
+      "archive_metric": "e2_r6_w35_prefixbatch_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 202.0,
+        "old_distinct_numeric_ids_exact": "202",
+        "distinct_db_and_id": 202.0,
+        "distinct_db_and_id_exact": "202",
+        "old_repeat_rate": 0.9122626313305295,
+        "old_repeat_rate_exact": "309257209/339000194",
+        "db_repeat_rate": 0.9122626313305295,
+        "db_repeat_rate_exact": "309257209/339000194"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 96,
+          "scheduled_edits": 34,
+          "edit_counts": {
+            "delete_reinsert": 5,
+            "metadata_update": 4,
+            "priority_reorder": 5,
+            "text_update": 5,
+            "child_delete": 5,
+            "fk_migration": 5,
+            "child_insert": 5
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 39,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2298,
+          "old_distinct_numeric_ids": 202,
+          "distinct_db_and_id": 202,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9120974760661444,
+          "old_repeat_rate_exact": "1048/1149",
+          "db_repeat_rate": 0.9120974760661444,
+          "db_repeat_rate_exact": "1048/1149"
+        },
+        {
+          "seed": 43,
+          "reads": 96,
+          "scheduled_edits": 34,
+          "edit_counts": {
+            "priority_reorder": 5,
+            "fk_migration": 5,
+            "text_update": 5,
+            "child_insert": 5,
+            "delete_reinsert": 5,
+            "child_delete": 5,
+            "metadata_update": 4
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 39,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2301,
+          "old_distinct_numeric_ids": 202,
+          "distinct_db_and_id": 202,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.9122120817036071,
+          "old_repeat_rate_exact": "2099/2301",
+          "db_repeat_rate": 0.9122120817036071,
+          "db_repeat_rate_exact": "2099/2301"
+        },
+        {
+          "seed": 44,
+          "reads": 96,
+          "scheduled_edits": 34,
+          "edit_counts": {
+            "delete_reinsert": 5,
+            "child_delete": 5,
+            "text_update": 5,
+            "child_insert": 5,
+            "priority_reorder": 5,
+            "fk_migration": 5,
+            "metadata_update": 4
+          },
+          "same_key_replacements": 5,
+          "sqlite_write_commits": 39,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 15,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 15,
+          "visits": 2308,
+          "old_distinct_numeric_ids": 202,
+          "distinct_db_and_id": 202,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.912478336221837,
+          "old_repeat_rate_exact": "1053/1154",
+          "db_repeat_rate": 0.912478336221837,
+          "db_repeat_rate_exact": "1053/1154"
+        }
+      ]
+    },
+    "e2c_bd_high_overlap": {
+      "archive_metric": "e2_r6_bd_high_overlap_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 576.3333333333334,
+        "old_distinct_numeric_ids_exact": "1729/3",
+        "distinct_db_and_id": 576.3333333333334,
+        "distinct_db_and_id_exact": "1729/3",
+        "old_repeat_rate": 0.799591487805313,
+        "old_repeat_rate_exact": "57057135493/71357857560",
+        "db_repeat_rate": 0.799591487805313,
+        "db_repeat_rate_exact": "57057135493/71357857560"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2879,
+          "old_distinct_numeric_ids": 575,
+          "distinct_db_and_id": 575,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.8002778742618964,
+          "old_repeat_rate_exact": "2304/2879",
+          "db_repeat_rate": 0.8002778742618964,
+          "db_repeat_rate_exact": "2304/2879"
+        },
+        {
+          "seed": 43,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "priority_reorder": 2,
+            "delete_reinsert": 1,
+            "text_update": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2904,
+          "old_distinct_numeric_ids": 577,
+          "distinct_db_and_id": 577,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.8013085399449036,
+          "old_repeat_rate_exact": "2327/2904",
+          "db_repeat_rate": 0.8013085399449036,
+          "db_repeat_rate_exact": "2327/2904"
+        },
+        {
+          "seed": 44,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "child_delete": 2,
+            "metadata_update": 1,
+            "fk_migration": 2,
+            "child_insert": 2,
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2845,
+          "old_distinct_numeric_ids": 577,
+          "distinct_db_and_id": 577,
+          "collisions_across_databases": 0,
+          "old_repeat_rate": 0.7971880492091389,
+          "old_repeat_rate_exact": "2268/2845",
+          "db_repeat_rate": 0.7971880492091389,
+          "db_repeat_rate_exact": "2268/2845"
+        }
+      ]
+    },
+    "e2c_bd_zipf_tail": {
+      "archive_metric": "e2_r6_bd_zipf_tail_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 1581.6666666666667,
+        "old_distinct_numeric_ids_exact": "4745/3",
+        "distinct_db_and_id": 1586.6666666666667,
+        "distinct_db_and_id_exact": "4760/3",
+        "old_repeat_rate": 0.4504911274574887,
+        "old_repeat_rate_exact": "5371286729/11923179840",
+        "db_repeat_rate": 0.4487540079464797,
+        "db_repeat_rate_exact": "8025862111/17884769760"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2882,
+          "old_distinct_numeric_ids": 1582,
+          "distinct_db_and_id": 1587,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.45107564191533656,
+          "old_repeat_rate_exact": "650/1441",
+          "db_repeat_rate": 0.4493407356002776,
+          "db_repeat_rate_exact": "1295/2882"
+        },
+        {
+          "seed": 43,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "priority_reorder": 2,
+            "delete_reinsert": 1,
+            "text_update": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2880,
+          "old_distinct_numeric_ids": 1581,
+          "distinct_db_and_id": 1586,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.4510416666666667,
+          "old_repeat_rate_exact": "433/960",
+          "db_repeat_rate": 0.44930555555555557,
+          "db_repeat_rate_exact": "647/1440"
+        },
+        {
+          "seed": 44,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "child_delete": 2,
+            "metadata_update": 1,
+            "fk_migration": 2,
+            "child_insert": 2,
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2873,
+          "old_distinct_numeric_ids": 1582,
+          "distinct_db_and_id": 1587,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.44935607379046294,
+          "old_repeat_rate_exact": "1291/2873",
+          "db_repeat_rate": 0.447615732683606,
+          "db_repeat_rate_exact": "1286/2873"
+        }
+      ]
+    },
+    "e2c_bd_low_overlap": {
+      "archive_metric": "e2_r6_bd_low_overlap_row_reuse_rate",
+      "means": {
+        "old_distinct_numeric_ids": 2397.0,
+        "old_distinct_numeric_ids_exact": "2397",
+        "distinct_db_and_id": 2402.0,
+        "distinct_db_and_id_exact": "2402",
+        "old_repeat_rate": 0.16790025767897193,
+        "old_repeat_rate_exact": "445951197/2656048318",
+        "db_repeat_rate": 0.1661645469106761,
+        "db_repeat_rate_exact": "662011598/3984072477"
+      },
+      "seeds": [
+        {
+          "seed": 42,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2882,
+          "old_distinct_numeric_ids": 2397,
+          "distinct_db_and_id": 2402,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.16828591256072173,
+          "old_repeat_rate_exact": "485/2882",
+          "db_repeat_rate": 0.16655100624566274,
+          "db_repeat_rate_exact": "240/1441"
+        },
+        {
+          "seed": 43,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "priority_reorder": 2,
+            "delete_reinsert": 1,
+            "text_update": 2,
+            "child_delete": 2,
+            "child_insert": 2,
+            "fk_migration": 2,
+            "metadata_update": 1
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2883,
+          "old_distinct_numeric_ids": 2397,
+          "distinct_db_and_id": 2402,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.16857440166493237,
+          "old_repeat_rate_exact": "162/961",
+          "db_repeat_rate": 0.16684009712105446,
+          "db_repeat_rate_exact": "481/2883"
+        },
+        {
+          "seed": 44,
+          "reads": 120,
+          "scheduled_edits": 12,
+          "edit_counts": {
+            "child_delete": 2,
+            "metadata_update": 1,
+            "fk_migration": 2,
+            "child_insert": 2,
+            "text_update": 2,
+            "delete_reinsert": 1,
+            "priority_reorder": 2
+          },
+          "same_key_replacements": 1,
+          "sqlite_write_commits": 13,
+          "sqlite_rollbacks": 0,
+          "wave_end_markers": 12,
+          "episode_W1_markers": 0,
+          "writer_end_markers": 12,
+          "visits": 2877,
+          "old_distinct_numeric_ids": 2397,
+          "distinct_db_and_id": 2402,
+          "collisions_across_databases": 5,
+          "old_repeat_rate": 0.16684045881126172,
+          "old_repeat_rate_exact": "160/959",
+          "db_repeat_rate": 0.16510253736531108,
+          "db_repeat_rate_exact": "475/2877"
+        }
+      ]
+    }
+  },
+  "request_audit": {
+    "exp1": {
+      "post_200_before_first_metrics": 657,
+      "post_200_measured": 9415,
+      "post_200_total": 10072,
+      "traced_calls": 9415,
+      "trace_files": 21,
+      "http_200_all_endpoints": 10115,
+      "by_seed": {
+        "e1_r6_n_cross_query_refresh_checks": [
+          62.0,
+          62.0,
+          62.0
+        ],
+        "e1_r6_n_concurrent_overlapped_reads": [
+          31.0,
+          27.0,
+          29.0
+        ],
+        "e1_r6_late_finisher_overlapped": [
+          12.0,
+          12.0,
+          12.0
+        ],
+        "e1_r6_aborted_episodes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "e1_r6_writer_commits": [
+          34.0,
+          34.0,
+          34.0
+        ]
+      },
+      "calls": {
+        "exp1": {
+          "LC-IVM": {
+            "per_seed": [
+              180,
+              178,
+              167
+            ],
+            "total": 525,
+            "savings_fraction": 0.0
+          },
+          "Template-Full": {
+            "per_seed": [
+              232,
+              233,
+              234
+            ],
+            "total": 699,
+            "savings_fraction": 0.24892703862660948
+          },
+          "Uncached-PB": {
+            "per_seed": [
+              1030,
+              1045,
+              1034
+            ],
+            "total": 3109,
+            "savings_fraction": 0.8311354133161788
+          }
+        }
+      }
+    },
+    "exp2": {
+      "post_200_before_first_metrics": 657,
+      "post_200_measured": 84871,
+      "post_200_total": 85528,
+      "traced_calls": 84871,
+      "trace_files": 183,
+      "http_200_all_endpoints": 85895,
+      "by_seed": {
+        "e2_r6_wh_prefixbatch_b1_snapshot_membership_violations": [
+          7.0,
+          7.0,
+          8.0
+        ],
+        "e2_r6_wl_prefixbatch_b1_snapshot_membership_violations": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "calls": {
+        "2a_W_high": {
+          "LC-IVM": {
+            "per_seed": [
+              656,
+              659,
+              698
+            ],
+            "total": 2013,
+            "savings_fraction": 0.0
+          },
+          "Template-Col": {
+            "per_seed": [
+              1043,
+              1104,
+              1110
+            ],
+            "total": 3257,
+            "savings_fraction": 0.38194657660423703
+          },
+          "Template-Full": {
+            "per_seed": [
+              1051,
+              1110,
+              1117
+            ],
+            "total": 3278,
+            "savings_fraction": 0.38590604026845643
+          },
+          "Uncached-PB": {
+            "per_seed": [
+              2186,
+              2202,
+              2201
+            ],
+            "total": 6589,
+            "savings_fraction": 0.6944908180300501
+          },
+          "Template-Mono": {
+            "per_seed": [
+              213,
+              224,
+              231
+            ],
+            "total": 668,
+            "savings_fraction": -2.0134730538922154
+          }
+        },
+        "2a_W_low": {
+          "LC-IVM": {
+            "per_seed": [
+              151,
+              152,
+              150
+            ],
+            "total": 453,
+            "savings_fraction": 0.0
+          },
+          "Template-Col": {
+            "per_seed": [
+              246,
+              240,
+              244
+            ],
+            "total": 730,
+            "savings_fraction": 0.3794520547945206
+          },
+          "Template-Full": {
+            "per_seed": [
+              248,
+              240,
+              244
+            ],
+            "total": 732,
+            "savings_fraction": 0.3811475409836066
+          },
+          "Uncached-PB": {
+            "per_seed": [
+              484,
+              488,
+              495
+            ],
+            "total": 1467,
+            "savings_fraction": 0.6912065439672801
+          },
+          "Template-Mono": {
+            "per_seed": [
+              55,
+              46,
+              56
+            ],
+            "total": 157,
+            "savings_fraction": -1.8853503184713376
+          }
+        }
+      }
+    }
+  }
+}

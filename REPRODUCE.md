@@ -2,6 +2,8 @@
 
 Use [the offline check](README.md#verify-the-reported-results-offline) first. The steps below are for reconstructing the input databases and exercising the released implementation. Work in a clean checkout. Do not commit locally acquired datasets, model weights, inference logs, or local credentials.
 
+See [REVISION.md](REVISION.md) for the distinction between the original results and the revised GPU replay. In a new run, inspect the receipts under `batch_audit/` alongside `raw_traces/`. These receipts contain row identifiers. Keep them local unless their redistribution is permitted. The original R6 traces have no receipts. The new archive uses task-local aliases for row IDs.
+
 ## 1. Prepare the data
 
 Use Python 3.12 in a virtual environment. Run commands from the root of the checkout. The original datasets and model weights must be obtained from their providers under the applicable terms.
@@ -30,12 +32,25 @@ With NumPy installed and both inputs in place, run the package audit and include
 ```bash
 python3 -m src.lineagecache_ivm.audit
 python3 -m unittest discover -s tests -t . -p 'test_*.py'
+python3 -m unittest -v tests.check_freshness
+```
+
+The focused tests need NumPy but no external corpus. The two schedule checks need the prepared databases. Run all commands from the repository root.
+
+```bash
+python3 -m unittest -v tests.test_batch_ownership
+python3 -m tools.check_schedules
+python3 -m tools.recheck_sizes evidence/schedule_counts.json visits.json
+python3 -c "import json; assert json.load(open('visits.json'))==json.load(open('evidence/recheck_sizes.json'))"
+python3 -m tools.test_schedules
 ```
 
 An optional CPU smoke command exercises the protocol with a simulated backend. It cannot measure GPU performance.
 
 ```bash
 python3 run_local.py r6-e1 --out runs/smoke-e1
+python3 run_local.py r6-high --out runs/smoke-high
+python3 run_local.py r6-e2 --out runs/smoke-e2
 ```
 
 The launcher runs the static audit and tests before starting the experiment. Each command requires a new output directory.
@@ -48,8 +63,16 @@ The main measurements used Linux, an NVIDIA RTX 5070 Ti with 16 GB, stock vLLM 0
 export VLLM_MODEL_7B=/absolute/path/to/Qwen2.5-7B-Instruct-AWQ
 export BGE_MODEL_PATH=/absolute/path/to/bge-small-en-v1.5
 python3 run_local.py r6-e1 --gpu --out runs/concurrent
+python3 run_local.py r6-high --gpu --out runs/high
+```
+
+These two commands run the Table 5 configurations. The replay used vLLM 0.34.0, PyTorch 2.14.0, Transformers 5.22.2, NumPy 2.3.5 and driver 620.73.04. The seven-method subset deliberately leaves the full Experiment 2 pass flag unset. Check the exit code, preflight, `vllm_stopped`, request errors and output coverage. For all original Experiment 2 workloads with the current parser, run the following additional command.
+
+```bash
 python3 run_local.py r6-e2 --gpu --out runs/controlled
 ```
+
+To create a compact projection in a new file after completing the two GPU replay commands, use `python3 tools/export_recheck.py runs/concurrent runs/high my_recheck.zip`. The export replaces row IDs with aliases scoped to one read, removes salts, and shifts request timestamps. Keep the archived evidence intact. The offline checks in this repository target the supplied measurements.
 
 The BGE model supports embedding-based controls. The protocol uses seed 41 for calibration and 42–44 for evaluation. Run the experiments sequentially on an idle GPU. Each output directory contains metrics, trace files and run diagnostics. Compare per-seed ratios and task coverage with the archived measurements. Wall time and cache behavior depend on the GPU, software stack and scheduling.
 
@@ -66,6 +89,6 @@ python3 run_local.py legacy-e2 --gpu --out runs/legacy-2
 
 The original measurements used two builds identified in [the evidence index](evidence/index.json). The original R6 source hash was verified before export. The distribution removes machine-specific search paths, remote deployment, and cleanup of existing vLLM processes. The launcher starts a local process and checks for a fresh output directory. These packaging changes and input reconstruction change file hashes. The public test for corpus integrity checks the physical hash of each local database against runtime metadata, and independently checks both databases against the original logical rows.
 
-The archived preflight includes four additional third-party freshness tests. Those files are excluded from this release. The other 95 tests passed against the reconstructed inputs. The original 99-test count in the manuscript describes the research build. The public verification command checks the original measurements without using the compatibility drivers.
+The original 99-check gate included four third-party tests that are excluded from the distribution. The current package runs 106 discoverable tests with prepared data, including 11 response-ownership tests. It also ships [eight independent freshness cases](tests/check_freshness.py), which compare cached execution with a fresh engine at both batch sizes on an in-memory test corpus. The R6 drivers require these checks. No private module is needed.
 
-The data preparation check used the archived FEVER validation file and a JSONL projection of the archived MultiNLI source pairs. Both logical database fingerprints matched. The current external download path was not independently replayed. No new GPU measurements were made while preparing this package. The legacy drivers use current code and cannot reproduce the exact R5 build, including its historical repair cutoff. Use the R5 archives to verify the earlier results.
+We reconstructed the inputs using the archived FEVER validation file and a JSONL projection of the selected MultiNLI pairs. Both logical database fingerprints matched. This check did not repeat the upstream downloads. The legacy drivers use current code and cannot reproduce the exact R5 build or its historical repair cutoff. Use the R5 archives to verify those measurements.

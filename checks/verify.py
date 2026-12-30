@@ -68,7 +68,7 @@ for i,row in enumerate(rows):
 print('Numeric fields checked, including latency intervals and tests',n)
 assert n==273
 for d,p in [(a,"e1_r6_lineagecache_ivm_prefixbatch_"),(b,"e2_r6_wh_lineagecache_ivm_prefixbatch_")]:
- print(p,'row reuse and exact hits (%)', round(100*d[p+"row_reuse_rate"],2),round(100*(1-d[p+"dirty_row_fraction"]),2))
+ print(p,'archived numeric-ID repeat rate (unscoped) and exact hits (%)', round(100*d[p+"row_reuse_rate"],2),round(100*(1-d[p+"dirty_row_fraction"]),2))
 print("Peak in-flight estimates by seed, from logged response times and durations")
 from collections import defaultdict
 def trace_check():

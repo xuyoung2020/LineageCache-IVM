@@ -945,7 +945,7 @@ def build_r6_workload(
             rows = workload.snapshot_rows_by_task.get(tid, [])
             for r in rows:
                 total_rows += 1
-                rid = int(r["rid"])
+                rid = (workload.tasks_by_id[tid].db_key, int(r["rid"]))
                 if rid in seen:
                     repeat_rows += 1
                 else:
@@ -1349,6 +1349,12 @@ def _run_workload_method(
         prom_info, raw = _capture_end(coord, prom0)
         if archive and rel_trace:
             _write_raw_traces(run_dir, rel_trace, raw, meta)
+            # Per-attempt ID receipts are separate from timed API records.
+            receipts = [dict(task_id=tid, db_key=out.db_key, status=out.tags["status"],
+                             attempts=out.tags.get("batch_audit", []))
+                        for tid, out in outcomes_by_task.items()]
+            _write_raw_traces(run_dir, os.path.join("batch_audit", os.path.basename(rel_trace)),
+                              receipts, meta)
         agg_stats: Dict[str, int] = {}
         for eng in engines.values():
             for k, v in eng.stats.items():
@@ -1373,7 +1379,7 @@ def _run_workload_method(
 
 
 def _overlap_stats(result: R6RunResult) -> Tuple[int, int]:
-    """Count task reads with >=1 backend probe overwrapping a commit."""
+    """Count reads whose client probe spans a write-completion marker."""
     commits = result.commit_times
     overlapped = 0
     for tid, wins in result.probe_windows.items():
@@ -1622,6 +1628,8 @@ def _metrics_for_result(
         f"{prefix}_{result.method}_snapshot_flag_violations": float(flag_v),
         f"{prefix}_{result.method}_snapshot_aggregate_violations": float(agg_v),
         f"{prefix}_{result.method}_snapshot_checks_total": float(n),
+        f"{prefix}_{result.method}_incomplete_reads": float(sum(
+            o.tags.get("status") == "incomplete" for o in result.outcomes_by_task.values())),
         f"{prefix}_{result.method}_snapshot_violation_rate": (
             float(snapshot_viol) / float(max(1, n) * 2.0)),
         f"{prefix}_{result.method}_row_reuse_rate": float(
@@ -2196,7 +2204,9 @@ def run_exp1(pre_res: Any, backend: Any, embedder: Any, run_dir: str,
             unsafe_info["vmap_late_finisher_suppressed"])
         row["e1_r6_wal_snapshot_reads"] = float(
             len(lc.outcomes_by_task))
-        row["e1_r6_writer_commits"] = float(commits)
+        row["e1_r6_writer_end_markers"] = float(commits)
+        row["e1_r6_scheduled_sqlite_write_commits"] = float(
+            sum(wl.mutation_counts.values()) + wl.mutation_counts.get("delete_reinsert", 0))
         row["e1_r6_seed_elapsed_s"] = float(time.time() - t_seed)
         seed_rows.append({"seed": int(seed), "metrics": row})
         diagnostics["per_seed"][str(seed)] = {

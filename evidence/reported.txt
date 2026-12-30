@@ -1,6 +1,6 @@
-% Numerical reference for the audit. These are excerpts, not a LaTeX document.
+% Reference tables for numerical checks.
 \begin{table*}[t]
-\caption{Concurrent one-to-many joins on SQLite WAL. Each seed has 164 reads and 34 writer commits. Speedup divides the wall time of Uncached-PB by that of the row shown. Peak concurrency is 17 for $b=4$, 16 for $b=1$, and six for No guard.}
+\caption{Concurrent one-to-many joins on SQLite WAL (R6). Each seed has 164 reads and 74 logical mutations. Speedup divides the wall time of Uncached-PB by that of the row shown. Peak concurrency is 17 for $b=4$, 16 for $b=1$, and six for No guard.}
 \label{tab:exp1}
 \centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -16,11 +16,11 @@ Method ($b$) & Wall time (s) & Speedup & p50 / p95 (ms) & Calls & APC (\%) & Acc
 \sr{No guard} & \pmv{71.08}{5.26} & \gain{1.039}{0.101} & 33.9 / 5,508 & 69 & 21.38 & \pmv{87.77}{2.83} & \pmv{9.86}{1.61}\\
 \bottomrule
 \end{tabular*}
-\tnote{Values are three-seed means. Where shown, $\pm$ denotes one SD. APC is the fraction of prompt tokens served from the KV cache. Disagreement compares row labels with fresh $b=4$ inference. $^{*}$The single-row probe uses fresh $b=1$ inference and scores 1,164 rows across the three seeds.}
+\tnote{Values are three-seed means with sample SD where shown. APC is the fraction of prompt tokens served from KV cache. Disagreement counts label or flag mismatches over the union of returned IDs on matched snapshots against fresh $b=4$ inference. $^{*}$The separate $b=1$ probe scores 1,164 rows against fresh single-row inference.}
 \end{table*}
 
 \begin{table*}[p]
-\caption{Throughput and inference cost when the working set is 2.252 times GPU cache capacity (2A, 360 reads per seed). The speedup column gives the wall time of each method divided by that of LC-IVM at $b=4$. Values above one favor LC-IVM.}
+\caption{R6 throughput and inference cost when the initial prompt footprint is 2.252 times KV capacity (2A, 360 reads per seed). The speedup column gives the wall time of each method divided by that of LC-IVM at $b=4$. Values above one favor LC-IVM.}
 \label{tab:whigh}
 \centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
@@ -40,11 +40,11 @@ Method ($b$) & Wall time (s) & Reads/s & LC-IVM speedup & p50 / p95 (ms) & Calls
 \sr{Mono-APC} & \pmv{374.17}{7.76} & \pmv{0.96}{0.02} & \gain{4.211}{0.252} & 5,751 / 6,482 & 398 & 1,114 / 145.7 & 11.49 & \pmv{89.45}{0.38}\\
 \bottomrule
 \end{tabular*}
-\tnote{The upper group peaks at 16--18 concurrent requests, the lower at six. Token counts give prompt / decode volumes in thousands. Latencies, calls, tokens, and APC are means over three seeds. $^{*}$SQL-plan can return stale data. At $b=4$, all protected methods return complete, snapshot-consistent results. See Section~\ref{sec:granularity} for omissions at $b=1$.}
+\tnote{The upper group peaks at 16--18 concurrent requests, the lower at six. Token counts give prompt / decode volumes in thousands. Latencies, calls, tokens, and APC are means over three seeds. $^{*}$SQL-plan can return stale data. At $b=4$, all protected methods return complete results and pass the snapshot checks. See Section~\ref{sec:granularity} for omissions at $b=1$.}
 \end{table*}
 
 \begin{table}[t]
-\caption{Read-level latency speedups for LC-IVM at $b=4$. We pool 492 pairs in Experiment~1 and 1,080 in 2A ($\wh$). Reads within each of the three runs share cache state.}
+\caption{R6 read-level latency speedups for LC-IVM at $b=4$. We pool 492 pairs in Experiment~1 and 1,080 in 2A ($\wh$). Reads within each of the three runs share cache state.}
 \label{tab:lat}
 \centering\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
@@ -66,6 +66,28 @@ Run & Baseline & 95\% BCa interval & Nominal $p$\\
 \end{table}
 
 \begin{table}[t]
+\caption{GPU validation with per-request ID checks. Speedup divides each baseline's time by LC-IVM time at $b=4$ within each seed. Both runs use six workers.}
+\label{tab:recheck}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Workload & Baseline & R6 & Revised \\
+\midrule
+1 & Uncached-PB & \tw{2.956} & \gain{2.966}{0.089}\\
+1 & Query-MVCC & \tw{2.247} & \gain{2.256}{0.073}\\
+1 & Template-Full & \tw{1.197} & \gain{1.196}{0.028}\\
+\midrule
+2A $\wh$ & Template-Col & \tw{1.547} & \gain{1.554}{0.042}\\
+ & Template-Full & \tw{1.555} & \gain{1.558}{0.045}\\
+ & Query-MVCC & \tw{1.858} & \gain{1.859}{0.043}\\
+ & Uncached-PB & \tw{2.974} & \gain{2.983}{0.169}\\
+ & Mono-APC & \tw{4.211} & \gain{4.235}{0.260}\\
+\bottomrule
+\end{tabular*}
+\tnote{Three seeds, with sample SD for the revised build. Throughput counts scheduled reads. Mono-APC returns 1,069 of 1,080 complete reads.}
+\end{table}
+
+\begin{table}[t]
 \caption{Fixed-concurrency factorial (2B). Each cell uses $b=4$ and at most 12 requests in flight. Speedup is relative to the first row of its group.}
 \label{tab:factorial}
 \centering\small
@@ -73,13 +95,13 @@ Run & Baseline & 95\% BCa interval & Nominal $p$\\
 \toprule
 IVM & APC & Wall time (s) & Speedup & Cached (\%)\\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Oversubscribed, 180 reads per seed}}\\
+\multicolumn{5}{@{}l}{\emph{High pressure, 180 reads per seed}}\\
 Off & Off & \pmv{179.15}{0.27} & \tw{1.000} & 0.00\\
 Off & On & \pmv{138.03}{0.84} & \gain{1.298}{0.006} & 33.06\\
 On & Off & \pmv{101.78}{1.30} & \gain{1.760}{0.021} & 0.00\\
 On & On & \pmv{79.78}{1.72} & \gain{2.246}{0.047} & 31.89\\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Resident, 80 reads per seed}}\\
+\multicolumn{5}{@{}l}{\emph{Low pressure, 80 reads per seed}}\\
 Off & Off & \pmv{79.28}{1.22} & \tw{1.000} & 0.00\\
 Off & On & \pmv{37.38}{0.76} & \gain{2.121}{0.018} & 76.49\\
 On & Off & \pmv{25.88}{0.51} & \gain{3.064}{0.086} & 0.00\\

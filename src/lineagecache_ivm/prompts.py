@@ -336,6 +336,37 @@ def microview_prompt(task: TaskPlan,
     return SYSTEM_PROMPT, prefix + tail
 
 
+def _owned_rows(task, rows, raw, info, audit, index, retry, kind, error):
+    """Validate one response against its own request before any merge."""
+    priorities = {str(r["rid"]): r.get("priority", 1) for r in rows}
+    expected = set(priorities)
+    observed = set(info.get("observed_ids", ())) | {str(k) for k in raw}
+    duplicates = set(info.get("duplicate_ids", ()))
+    accepted = {}
+    for key, value in raw.items():
+        rid = str(key)
+        if rid in accepted:
+            duplicates.add(rid)
+            del accepted[rid]
+        if error or rid not in expected or rid in duplicates:
+            continue
+        label = resolve_theme_label(value.get("label", ""), task.allowed_labels,
+                                    priorities[rid])
+        if label:
+            accepted[rid] = {"label": label, "flag": bool(value.get("flag", False))}
+    audit.append(dict(kind=kind, batch=index, retry=retry,
+                      requested=sorted(expected), observed=sorted(observed),
+                      accepted=sorted(accepted), extra=sorted(observed - expected),
+                      duplicate=sorted(duplicates), missing=sorted(expected - accepted.keys()),
+                      backend_error=bool(error)))
+    return accepted
+
+
+def _validate_inputs(rows):
+    if len({str(r["rid"]) for r in rows}) != len(rows):
+        raise ValueError("A request plan must assign each row ID exactly once")
+
+
 def probe_microviews_with_retry(
         backend: Any, task: TaskPlan,
         rows_serial: Sequence[Dict[str, Any]],
@@ -350,6 +381,7 @@ def probe_microviews_with_retry(
     from .models import ProbeRequest
     b = max(1, int(batch_size))
     rows_list = list(rows_serial)
+    _validate_inputs(rows_list)
     parser = parse_fn or parse_row_map
     opts = dict(prompt_options or {})
     base_meta = dict(meta or {})
@@ -358,34 +390,7 @@ def probe_microviews_with_retry(
         chunks = [[]]
     required = {str(r["rid"]) for r in rows_list}
 
-    def _resolve(parsed_raw: Dict[str, Dict[str, Any]],
-                 rows: Sequence[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-        prio_by = {str(r["rid"]): r.get("priority", 1) for r in rows}
-        out_r: Dict[str, Dict[str, Any]] = {}
-        for rid_s, val in parsed_raw.items():
-            lab = resolve_theme_label(val.get("label", ""),
-                                      task.allowed_labels,
-                                      prio_by.get(str(rid_s), 1))
-            if lab:
-                out_r[str(rid_s)] = {"label": lab,
-                                     "flag": bool(val.get("flag", False))}
-        return out_r
-
-    def _run_batch(rows: Sequence[Dict[str, Any]], batch_idx: int,
-                   retry: int = 0, suffix: str = "") -> Any:
-        sysp, userp = microview_prompt(
-            task, rows, batch_idx=batch_idx, n_batches=len(chunks), **opts)
-        if suffix:
-            userp = userp + suffix
-        m = dict(base_meta)
-        m["microview_batch_index"] = int(batch_idx)
-        m["microview_n_batches"] = int(len(chunks))
-        m["microview_batch_size"] = int(b)
-        m["microview_retry"] = int(retry)
-        req = ProbeRequest(
-            prompt=userp, system=sysp, kind=kind, max_tokens=int(max_tokens),
-            temperature=0.0, salt=salt, meta=m)
-        return backend.probe(req)
+    batch_audit = []
 
     def _dispatch(items: Sequence[Tuple[int, int, Sequence[Dict[str, Any]], str]]
                   ) -> List[Any]:
@@ -410,12 +415,17 @@ def probe_microviews_with_retry(
                 max_tokens=int(max_tokens), temperature=0.0, salt=salt, meta=m))
         if len(reqs) == 1:
             return [backend.probe(reqs[0])]
-        return list(backend.probe_many(reqs))
+        results = list(backend.probe_many(reqs))
+        if len(results) != len(reqs):
+            raise ValueError("Backend must return one ordered response per batch")
+        return results
 
-    def _parse_batch(res: Any, rows: Sequence[Dict[str, Any]]
+    def _parse_batch(res: Any, rows: Sequence[Dict[str, Any]], index: int, retry: int
                      ) -> Tuple[Dict[str, Dict[str, Any]], str, Dict[str, Any]]:
         raw_map, summary, info = parser(res.text, task.allowed_labels)
-        return _resolve(raw_map, rows), summary, info
+        owned = _owned_rows(task, rows, raw_map, info, batch_audit, index, retry,
+                            kind, res.error)
+        return owned, summary, info
 
     # Primary dispatch: all micro-batches concurrently.
     primary_res = _dispatch([(i, 0, ch, "") for i, ch in enumerate(chunks)])
@@ -425,7 +435,9 @@ def probe_microviews_with_retry(
     infos = []
     batch_missing: List[Tuple[int, List[Dict[str, Any]]]] = []
     for i, (ch, res) in enumerate(zip(chunks, primary_res)):
-        p_i, s_i, info_i = _parse_batch(res, ch)
+        p_i, s_i, info_i = _parse_batch(res, ch, i, 0)
+        if parsed.keys() & p_i.keys():
+            raise ValueError("Two batches claimed the same input")
         parsed.update(p_i)
         if s_i and not summary:
             summary = s_i
@@ -447,7 +459,7 @@ def probe_microviews_with_retry(
         probes.extend(retry_res)
         retries = 1 if retry_res else 0
         for (i, _retry, mrows, _suf), res2 in zip(retry_items, retry_res):
-            p2, _s2, _i2 = _parse_batch(res2, mrows)
+            p2, _s2, _i2 = _parse_batch(res2, mrows, i, 1)
             for rid_s, val in p2.items():
                 if rid_s in {str(r["rid"]) for r in mrows} and rid_s not in parsed:
                     parsed[rid_s] = val
@@ -463,7 +475,8 @@ def probe_microviews_with_retry(
         "prompt_tokens": int(prompt_tokens),
         "completion_tokens": int(completion_tokens),
         "cached_tokens": int(cached_tokens),
-        "ok": not errors, "error": ";".join(errors)[:300],
+        "batch_audit": batch_audit,
+        "ok": not errors and not still_missing, "error": ";".join(errors)[:300],
         "missing": still_missing,
         "n_required": len(required), "n_returned": len(parsed),
         "micro_batches": len(chunks),
@@ -611,6 +624,17 @@ def _quote_bare_numeric_keys(s: str) -> str:
     return "".join(out)
 
 
+class _JSONObject(dict):
+    """Keep duplicate keys visible instead of silently taking the last label."""
+    def __init__(self, pairs):
+        super().__init__()
+        self.duplicates = set()
+        for key, value in pairs:
+            if key in self:
+                self.duplicates.add(key)
+            self[key] = value
+
+
 def _extract_json(text: str) -> Tuple[Dict[str, Any], bool]:
     s = str(text or "")
     start = s.find("{")
@@ -625,7 +649,7 @@ def _extract_json(text: str) -> Tuple[Dict[str, Any], bool]:
         candidates.append(bp)
     for chunk in candidates:
         try:
-            obj = json.loads(chunk)
+            obj = json.loads(chunk, object_pairs_hook=_JSONObject)
             if isinstance(obj, dict):
                 return obj, False
         except Exception:
@@ -635,7 +659,7 @@ def _extract_json(text: str) -> Tuple[Dict[str, Any], bool]:
                            _sanitize_json_text(_quote_bare_numeric_keys(chunk)),
                            _quote_bare_numeric_keys(chunk)):
             try:
-                obj = json.loads(repaired_s)
+                obj = json.loads(repaired_s, object_pairs_hook=_JSONObject)
                 if isinstance(obj, dict):
                     return obj, True
             except Exception:
@@ -711,9 +735,21 @@ def parse_row_map(text: str, allowed_labels: Sequence[str]
             raw_rows = obj
     out: Dict[str, Dict[str, Any]] = {}
     if isinstance(raw_rows, dict):
+        ambiguous = {_norm_key(k) for k in getattr(raw_rows, "duplicates", ())}
+        observed = set()
+        for key, value in raw_rows.items():
+            normalized = _norm_key(key)
+            if normalized in observed or getattr(value, "duplicates", ()):
+                ambiguous.add(normalized)
+            observed.add(normalized)
+        if ({"rows", "row_assessments"} & getattr(obj, "duplicates", set())
+                or ("rows" in obj and "row_assessments" in obj)):
+            ambiguous.update(observed)
+        info["observed_ids"] = sorted(observed)
+        info["duplicate_ids"] = sorted(ambiguous)
         for rid, val in raw_rows.items():
             ks = _norm_key(rid)
-            if not ks:
+            if not ks or ks in ambiguous:
                 continue
             label = None
             flag = None
@@ -778,23 +814,13 @@ def probe_rows_with_retry(backend: Any, task: TaskPlan,
     from .models import ProbeRequest
     opts = dict(prompt_options or {})
     parser = parse_fn or parse_row_map
+    _validate_inputs(rows_serial)
     required = set(str(x) for x in (required_rids
                                     if required_rids is not None
                                     else [r["rid"] for r in rows_serial]))
     base_meta = dict(meta or {})
 
-    def _resolve(parsed_raw: Dict[str, Dict[str, Any]],
-                 rows: Sequence[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-        prio_by = {str(r["rid"]): r.get("priority", 1) for r in rows}
-        out_r: Dict[str, Dict[str, Any]] = {}
-        for rid_s, val in parsed_raw.items():
-            lab = resolve_theme_label(val.get("label", ""),
-                                      task.allowed_labels,
-                                      prio_by.get(str(rid_s), 1))
-            if lab:
-                out_r[str(rid_s)] = {"label": lab,
-                                     "flag": bool(val.get("flag", False))}
-        return out_r
+    batch_audit = []
 
     def _call(rows: Sequence[Dict[str, Any]], suffix: str = "",
               retry: int = 0) -> Tuple[Any, Dict[str, Dict[str, Any]], str, Dict[str, Any]]:
@@ -809,7 +835,8 @@ def probe_rows_with_retry(backend: Any, task: TaskPlan,
             max_tokens=int(max_tokens), temperature=0.0, salt=salt, meta=m)
         res = backend.probe(req)
         parsed_raw, summary, info = parser(res.text, task.allowed_labels)
-        parsed = _resolve(parsed_raw, rows)
+        parsed = _owned_rows(task, rows, parsed_raw, info, batch_audit, 0, retry,
+                             kind, res.error)
         return res, parsed, summary, info
 
     res, parsed, summary, info = _call(rows_serial)
@@ -845,7 +872,8 @@ def probe_rows_with_retry(backend: Any, task: TaskPlan,
         "prompt_tokens": int(prompt_tokens),
         "completion_tokens": int(completion_tokens),
         "cached_tokens": int(cached_tokens),
-        "ok": not errors,
+        "batch_audit": batch_audit,
+        "ok": not errors and not still_missing,
         "error": ";".join(errors)[:300],
         "missing": still_missing,
         "n_required": len(required),

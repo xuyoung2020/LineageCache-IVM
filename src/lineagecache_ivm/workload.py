@@ -795,6 +795,8 @@ def build_trace(catalog: Catalog, db_keys: Sequence[str], seed: int,
     timed_specs, rows_by_db, _ = _build_cohort_specs(
         catalog, db_keys, seed, n_specs, M, part, name_offset)
     n_specs = len(timed_specs)
+    if n_tasks and not n_specs:
+        raise ValueError("No eligible cohorts. Prepare both databases before running the workload.")
     init_rows, row_bucket_by_db = _selected_rows(rows_by_db, timed_specs)
     spec_map = {qs.spec_id: qs for qs in timed_specs}
     spec_idx = {qs.spec_id: i for i, qs in enumerate(timed_specs)}

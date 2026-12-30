@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 CHOICES = {
     'r6-e1':'exp1',
     'r6-e2':'exp2',
+    'r6-high':'exp2',
     'legacy-e1':'exp1_prefixbatch_ivm_end_to_end_and_cross_model',
     'legacy-e2':'exp2_mechanisms_ablations_and_systems_laws',
 }
@@ -44,11 +45,14 @@ def main():
         subprocess.run([sys.executable,'-B','-m',*args],cwd=ROOT,env=env,check=True)
     invoke('src.lineagecache_ivm.audit')
     invoke('unittest','discover','-s','tests','-t','.','-p','test_*.py')
+    if a.experiment.startswith('r6-'):
+        invoke('unittest','-v','tests.check_freshness')
     env.update(LC_BASELINE_ISOLATION_PASSED='1',LC_IDENTICAL_INPUTS_VERIFIED='1')
     folder.mkdir(parents=True,exist_ok=False)
     (folder/'artifacts').mkdir()
     (folder/'raw_traces').mkdir()
-    invoke('src.lineagecache_ivm.main','--experiment',CHOICES[a.experiment],
+    module='tools.high' if a.experiment=='r6-high' else 'src.lineagecache_ivm.main'
+    invoke(module,'--experiment',CHOICES[a.experiment],
            '--seeds','3' if a.gpu else '1','--target','local' if a.gpu else 'cpu',
            '--execution','gpu' if a.gpu else 'cpu','--concurrency','6',
            '--run-dir',str(folder),*([] if a.gpu else ['--smoke']))

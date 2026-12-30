@@ -257,6 +257,15 @@ class LineageCacheEngine:
                 self.stats["calls_full"] += 1
         return res, gpu_ms
 
+    def _incomplete(self, outcome, res, t0, gpu_ms):
+        """Never return a partial aggregate or publish a failed read."""
+        outcome.output = {}
+        outcome.tags.update(status="incomplete", missing_ids=list(res["missing"]),
+                            missing_rows=len(res["missing"]),
+                            error=res["error"] or "incomplete row coverage")
+        outcome.elapsed_ms = self._elapsed_ms(t0, gpu_ms)
+        return outcome
+
     def _probe_rows_complete(self, task: TaskPlan,
                              rows_serial: Sequence[Dict[str, Any]],
                              kind: str, max_tokens: int,
@@ -321,7 +330,8 @@ class LineageCacheEngine:
             for t in plan.tables_read())
 
     def _op_sig(self, task: TaskPlan) -> Tuple[Any, ...]:
-        return (task.label_question, tuple(task.allowed_labels),
+        return (task.db_key, self.config.prefix_batch_size if self.config.use_prefixbatch else 0,
+                task.label_question, tuple(task.allowed_labels),
                 task.positive_label)
 
     # ------------------------------------------------------------------
@@ -561,6 +571,7 @@ class LineageCacheEngine:
         outcome = TaskOutcome(
             task_id=task.task_id, spec_id=task.spec_id, db_key=task.db_key,
             phase=task.phase, part=task.part, elapsed_ms=0.0)
+        outcome.tags["status"] = "complete"
         plan = self._plan_for(task)
         view = self.db.execute_snapshot_query(
             plan, task.partition, task.limit)
@@ -602,9 +613,8 @@ class LineageCacheEngine:
                 popts["shared_context_rows"] = shared
             out_res, ms = self._probe_rows_complete(
                 task, ordered_serial, "full", 768, prompt_options=popts)
+            outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
             gpu_ms += ms
-            out = self._output_from_parsed(task, rows, out_res["parsed"],
-                                           out_res["summary"])
             outcome.calls_full = (
                 max(1, len(out_res.get("probes", [1])))
                 if self.config.use_prefixbatch else 1)
@@ -614,6 +624,10 @@ class LineageCacheEngine:
             outcome.tags["llm_retries"] = int(out_res["retries"])
             outcome.tags["missing_rows"] = int(len(out_res.get("missing", [])))
             outcome.tags["micro_batches"] = int(out_res.get("micro_batches", 1))
+            if not out_res["ok"]:
+                return self._incomplete(outcome, out_res, t0, gpu_ms)
+            out = self._output_from_parsed(task, rows, out_res["parsed"],
+                                           out_res["summary"])
             outcome.output = out
             outcome.full_recompute = 0 if self.config.kind != "uncached_prefixbatch" else 1
             outcome.elapsed_ms = self._elapsed_ms(t0, gpu_ms)
@@ -688,7 +702,7 @@ class LineageCacheEngine:
         if candidate_entry is not None and self.config.use_delta_patch and \
                 candidate_diff is not None:
             patched = self._try_delta_patch(task, rows, candidate_entry,
-                                            candidate_diff, emb, view)
+                                            candidate_diff, emb, view, outcome=outcome)
             gpu_ms += patched["gpu_ms"]
             outcome.prompt_tokens += int(patched.get("prompt_tokens", 0) or 0)
             outcome.completion_tokens += int(patched.get("completion_tokens", 0) or 0)
@@ -723,9 +737,8 @@ class LineageCacheEngine:
         }
         out_res, ms = self._probe_rows_complete(
             task, ordered_serial, "full", 768, prompt_options=popts)
+        outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
         gpu_ms += ms
-        out = self._output_from_parsed(task, rows, out_res["parsed"],
-                                       out_res["summary"])
         outcome.calls_full = (
             max(1, len(out_res.get("probes", [1])))
             if self.config.use_prefixbatch else 1)
@@ -736,6 +749,10 @@ class LineageCacheEngine:
         outcome.tags["llm_retries"] = outcome.tags.get("llm_retries", 0) + int(
             out_res["retries"])
         outcome.tags["missing_rows"] = int(len(out_res.get("missing", [])))
+        if not out_res["ok"]:
+            return self._incomplete(outcome, out_res, t0, gpu_ms)
+        out = self._output_from_parsed(task, rows, out_res["parsed"],
+                                       out_res["summary"])
         outcome.output = out
         outcome.full_recompute = 1
         outcome.elapsed_ms = self._elapsed_ms(t0, gpu_ms)
@@ -849,6 +866,7 @@ class LineageCacheEngine:
             dirty_serial = self._row_serial(task, dirty_rows)
             out_res, ms = self._probe_rows_complete(
                 task, dirty_serial, "patch", 256, parse_fn=parse_patch)
+            outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
             gpu_ms += ms
             outcome.prompt_tokens += int(out_res["prompt_tokens"])
             outcome.completion_tokens += int(out_res["completion_tokens"])
@@ -961,12 +979,11 @@ class LineageCacheEngine:
         }
         out_res, ms = self._probe_rows_complete(
             task, ordered_serial, "full", 768, prompt_options=popts)
+        outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
         gpu_ms += ms
         view_store = (self.db.execute_snapshot_query(
             plan, task.partition, task.limit)
             if self.config.unsafe_post_lineage else view)
-        out = self._output_from_parsed(task, rows, out_res["parsed"],
-                                       out_res["summary"])
         outcome.calls_full += (
             max(1, len(out_res.get("probes", [1])))
             if self.config.use_prefixbatch else 1)
@@ -977,6 +994,10 @@ class LineageCacheEngine:
         outcome.tags["llm_retries"] = outcome.tags.get("llm_retries", 0) + int(
             out_res["retries"])
         outcome.tags["missing_rows"] = int(len(out_res.get("missing", [])))
+        if not out_res["ok"]:
+            return self._incomplete(outcome, out_res, t0, gpu_ms)
+        out = self._output_from_parsed(task, rows, out_res["parsed"],
+                                       out_res["summary"])
         outcome.output = out
         outcome.full_recompute = 1
         outcome.elapsed_ms = self._elapsed_ms(t0, gpu_ms)
@@ -1056,6 +1077,7 @@ class LineageCacheEngine:
             max_tok = 768 if not self.config.use_prefixbatch else 256
             out_res, ms = self._probe_rows_complete(
                 task, dirty_serial, "full", max_tok, parse_fn=parse_row_map)
+            outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
             gpu_ms += ms
             outcome.prompt_tokens += int(out_res["prompt_tokens"])
             outcome.completion_tokens += int(out_res["completion_tokens"])
@@ -1065,6 +1087,8 @@ class LineageCacheEngine:
             parsed = out_res["parsed"]
             required = {rid_s for rid_s, _r, _old, _eps in dirty}
             if (not out_res["ok"]) or (not required.issubset(parsed.keys())):
+                outcome.calls_full += len(out_res["probes"])
+                outcome.tags["fair_row_cache_fallback"] = 1
                 # Deterministic fallback: recompute all rows with same layout.
                 ordered = self._order_rows(
                     task, list(rows), self._full_order_mode(), view)
@@ -1073,6 +1097,7 @@ class LineageCacheEngine:
                     task, all_serial, "full",
                     768 if not self.config.use_prefixbatch else 256,
                     parse_fn=parse_row_map)
+                outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
                 gpu_ms += ms2
                 outcome.prompt_tokens += int(out_res["prompt_tokens"])
                 outcome.completion_tokens += int(out_res["completion_tokens"])
@@ -1083,21 +1108,12 @@ class LineageCacheEngine:
                 dirty = [(str(int(r["rid"])), r, {}, 
                           self._row_snapshot(plan, int(r["rid"]), view))
                          for r in rows]
-            outcome.calls_full = (
-                max(1, len(out_res.get("probes", [1])))
-                if self.config.use_prefixbatch else 1)
+            outcome.calls_full += len(out_res["probes"])
             outcome.tags["micro_batches"] = int(out_res.get("micro_batches", 1))
+            if not out_res["ok"]:
+                return self._incomplete(outcome, out_res, t0, gpu_ms)
             for rid_s, r, old, eps_now in dirty:
-                parsed_val = parsed.get(rid_s)
-                if parsed_val is None:
-                    if old.get("label"):
-                        label = str(old["label"])
-                    else:
-                        continue
-                else:
-                    label = str(parsed_val.get("label", ""))
-                if not label:
-                    continue
+                label = str(parsed[rid_s]["label"])
                 flag = _flag(label, r.get("priority", 1),
                              r.get("status", "active"),
                              task.positive_label)
@@ -1123,15 +1139,7 @@ class LineageCacheEngine:
                             "snapshot_epoch": new_snap}
                 clean_labels[rid_s] = label
                 clean_flags[rid_s] = flag
-            outcome.tags["fair_row_cache_fallback"] = int(
-                not out_res["ok"])
-        for r in rows:
-            rid_s = str(int(r["rid"]))
-            if rid_s not in clean_labels:
-                clean_labels[rid_s] = str(task.allowed_labels[-1])
-                clean_flags[rid_s] = _flag(
-                    clean_labels[rid_s], r.get("priority", 1),
-                    r.get("status", "active"), task.positive_label)
+            outcome.tags.setdefault("fair_row_cache_fallback", 0)
         assessments = {
             rid_s: {"label": clean_labels[rid_s],
                     "flag": bool(clean_flags[rid_s])}
@@ -1194,7 +1202,7 @@ class LineageCacheEngine:
     def _try_delta_patch(self, task: TaskPlan,
                          rows: Sequence[Dict[str, Any]],
                          entry: CacheEntry, diff: Dict[str, Any],
-                         emb: Any, view: Any = None) -> Dict[str, Any]:
+                         emb: Any, view: Any = None, outcome=None) -> Dict[str, Any]:
         """Query-level delta patch (used only when use_vmap=False)."""
         current_by_rid = diff["current"]
         old_assess = entry.output.get("row_assessments", {}) or {}
@@ -1211,6 +1219,8 @@ class LineageCacheEngine:
         changed_serial = self._row_serial(task, changed_rows_all)
         out_res, ms = self._probe_rows_complete(
             task, changed_serial, "patch", 256, parse_fn=parse_patch)
+        if outcome is not None:
+            outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
         parsed = out_res["parsed"]
         summary = out_res["summary"]
         required = {str(r) for r in assess_rids}
@@ -1369,7 +1379,10 @@ class LineageCacheEngine:
                 ordered = self._order_rows(task, rows, "canonical", view)
                 out_res, ms = self._probe_rows_complete(
                     task, self._row_serial(task, ordered), "full", 768)
+                outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
                 gpu_ms += ms
+                if not out_res["ok"]:
+                    return self._incomplete(outcome, out_res, t0, gpu_ms), gpu_ms
                 out = self._output_from_parsed(task, rows, out_res["parsed"],
                                                out_res["summary"])
                 with self._lock:
@@ -1408,7 +1421,10 @@ class LineageCacheEngine:
         ordered = self._order_rows(task, rows, "canonical", view)
         out_res, ms = self._probe_rows_complete(
             task, self._row_serial(task, ordered), "full", 768)
+        outcome.tags.setdefault("batch_audit", []).extend(out_res["batch_audit"])
         gpu_ms += ms
+        if not out_res["ok"]:
+            return self._incomplete(outcome, out_res, t0, gpu_ms), gpu_ms
         out = self._output_from_parsed(task, rows, out_res["parsed"],
                                        out_res["summary"])
         self._store_entry(
